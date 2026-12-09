@@ -59,16 +59,3 @@ def imap_from_terms(patterns):
             terms.add(term)
 
     return sorted(terms)
-
-
-def extract_text(msg):
-    if msg.is_multipart():
-        for part in msg.walk():
-            if part.get_content_type() == "text/plain":
-                payload = part.get_payload(decode=True)
-                return payload.decode(part.get_content_charset() or "utf-8", errors="replace")
-    else:
-        payload = msg.get_payload(decode=True)
-        return payload.decode(msg.get_content_charset() or "utf-8", errors="replace")
-
-    return "(본문 없음)"

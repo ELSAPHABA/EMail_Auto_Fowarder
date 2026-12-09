@@ -4,6 +4,7 @@ import email
 import ssl
 import time
 from datetime import datetime, timedelta, timezone
+from email import policy
 
 from imapclient import IMAPClient
 
@@ -141,7 +142,9 @@ class MailWatcher:
         if payload is None:
             raise RuntimeError(f"{expected_name} fetch payload is missing")
 
-        return email.message_from_bytes(payload)
+        return email.message_from_bytes(
+            payload, policy=policy.default if expected_name == "BODY" else policy.compat32
+        )
 
     @staticmethod
     def _response_int(response, key):

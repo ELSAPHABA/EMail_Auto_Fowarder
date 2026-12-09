@@ -8,7 +8,8 @@ on:
 
 jobs:
   deploy:
-    # main 브랜치에 push되면 배포를 수행합니다.
+    # main 브랜치 push 또는 main을 선택한 수동 실행 시 배포합니다.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -27,6 +28,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install .
+
+      # 실제 이메일을 보내지 않는 MIME 회귀 테스트를 실행합니다.
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
 
       # CI 환경에서 Docker 이미지가 정상 빌드되는지 확인합니다.
       - name: Build Docker image

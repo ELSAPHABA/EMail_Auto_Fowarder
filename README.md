@@ -74,13 +74,25 @@ FETCH <UID> BODY[]
 11. 포워딩
     - `forwarder.py`에서 새 메일을 생성합니다.
     - 제목 앞에 `[FWD]`를 붙입니다.
-    - 원본 발신자, 원본 날짜, 원본 제목, 본문을 포함합니다.
+    - 원본 발신자, 원본 날짜, 원본 제목을 일반 텍스트 및 HTML 본문에 맞는 형식으로 표시합니다.
+    - 원본 MIME 구조와 HTML/CSS, 첨부파일, CID 인라인 이미지를 보존합니다. 안내 문구를 추가하는 본문 파트만 UTF-8 및 Quoted-Printable로 재인코딩합니다.
+    - 원본 전송·인증 헤더를 재사용하지 않고 SMTP 인증 계정의 발신 정보와 새 Message-ID를 구성합니다.
+    - 지원하지 않는 MIME 구조, 해석할 수 없는 문자셋, 서명/암호화 본문은 원본 MIME 파트를 별도로 포함합니다. 재직렬화되므로 원본 전자서명 유효성이나 메일 클라이언트별 동일한 렌더링은 보장하지 않습니다.
     - `SMTP_HOST`, `SMTP_PORT`로 SMTP SSL 연결 후 `FORWARD_TO`로 전송합니다.
 
 12. UID 저장
     - 정상 처리 또는 스킵이 끝난 UID를 기준으로 `last_uid`를 갱신합니다.
     - 후보가 없더라도 이번 검색 범위의 마지막 UID까지 확인한 것으로 보고 저장합니다.
     - 포워딩 중 오류가 나면 실패한 UID 직전까지만 저장해 다음 Polling에서 다시 시도합니다.
+
+## 테스트 및 배포
+
+```bash
+python -m pip install .
+python -m unittest discover -s tests -v
+```
+
+테스트는 가상의 이메일과 모의 SMTP를 사용하며 실제 계정 정보나 네트워크 전송이 필요하지 않습니다. GitHub Actions의 `Deploy Python App`은 `main` 브랜치 push 또는 `workflow_dispatch`(Actions → Run workflow)로 실행되며, 회귀 테스트를 통과한 뒤 Docker 빌드 및 배포를 수행합니다. 배포 대상은 main 브랜치입니다.
 
 ## Docker 상태 저장
 
